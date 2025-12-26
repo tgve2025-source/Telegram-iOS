@@ -5,6 +5,7 @@ import AsyncDisplayKit
 import TelegramPresentationData
 import LegacyComponents
 import ComponentFlow
+import CustomLiquidGlass
 
 public final class SliderComponent: Component {
     public final class Discrete: Equatable {
@@ -123,6 +124,7 @@ public final class SliderComponent: Component {
     
     public final class View: UIView {
         private var nativeSliderView: SliderView?
+        private var liquidGlassSlider: LiquidGlassSlider?
         private var sliderView: TGPhotoEditorSliderView?
         
         private var component: SliderComponent?
@@ -188,6 +190,38 @@ public final class SliderComponent: Component {
                 }
                 sliderView.minimumTrackTintColor = component.trackForegroundColor
                 sliderView.maximumTrackTintColor = component.trackBackgroundColor
+                
+                transition.setFrame(view: sliderView, frame: CGRect(origin: CGPoint(x: 0.0, y: 0.0), size: CGSize(width: availableSize.width, height: 44.0)))
+            } else if #available(iOS 18.0, *), component.useNative {
+                let sliderView: LiquidGlassSlider
+                if let current = self.liquidGlassSlider {
+                    sliderView = current
+                } else {
+                    sliderView = LiquidGlassSlider()
+                    sliderView.disablesInteractiveTransitionGestureRecognizer = true
+                    sliderView.onValueChanged = { [weak self] _ in
+                        guard let self else { return }
+                        
+                        self.sliderValueChanged()
+                    }
+                    sliderView.layer.allowsGroupOpacity = true
+                    
+                    self.addSubview(sliderView)
+                    self.liquidGlassSlider = sliderView
+                    
+                    switch component.content {
+                    case let .continuous(continuous):
+                        sliderView.range = Double(continuous.minValue ?? 0.0)...1.0
+                    case let .discrete(discrete):
+                        sliderView.range = 0.0...Double(Float(discrete.valueCount - 1))
+                    }
+                }
+                switch component.content {
+                case let .continuous(continuous):
+                    sliderView.value = Double(continuous.value)
+                case let .discrete(discrete):
+                    sliderView.value = Double(discrete.value)
+                }
                 
                 transition.setFrame(view: sliderView, frame: CGRect(origin: CGPoint(x: 0.0, y: 0.0), size: CGSize(width: availableSize.width, height: 44.0)))
             } else {
@@ -309,6 +343,8 @@ public final class SliderComponent: Component {
             let floatValue: CGFloat
             if let sliderView = self.sliderView {
                 floatValue = sliderView.value
+            } else if let liquidGlassSlider = self.liquidGlassSlider {
+                floatValue = liquidGlassSlider.value
             } else if let nativeSliderView = self.nativeSliderView {
                 floatValue = CGFloat(nativeSliderView.value)
             } else {

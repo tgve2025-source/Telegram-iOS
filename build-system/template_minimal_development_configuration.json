@@ -1,8 +1,8 @@
 {
-	"bundle_id": "org.{! a random string !}.Telegram",
-	"api_id": "{! get one at https://my.telegram.org/apps !}",
-	"api_hash": "{! get one at https://my.telegram.org/apps !}",
-	"team_id": "{! check README.md !}",
+	"bundle_id": "org.020cf534c607d1e3.Telegram",
+	"api_id": "37608632",
+	"api_hash": "a3fc8289b121dd2817c46b324327ffa2",
+	"team_id": "RZV456AR7C",
 	"app_center_id": "0",
 	"is_internal_build": "true",
 	"is_appstore_build": "false",
